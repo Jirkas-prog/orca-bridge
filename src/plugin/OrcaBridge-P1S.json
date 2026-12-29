@@ -1,0 +1,15 @@
+{
+    "type": "machine",
+    "name": "OrcaBridge P1S 0.4",
+    "from": "User",
+    "inherits": "Bambu Lab P1S 0.4 nozzle",
+    "printer_settings_id": "OrcaBridge P1S 0.4",
+    "printer_model": "Bambu Lab P1S",
+    "printer_variant": "0.4",
+    "printer_agent": "orcabridge",
+    "bbl_use_printhost": "0",
+    "print_host": "orcabridge.invalid",
+    "printhost_port": "",
+    "printhost_apikey": "",
+    "version": "2.5.5.0"
+}

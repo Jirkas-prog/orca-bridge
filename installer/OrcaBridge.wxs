@@ -1,0 +1,42 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="OrcaBridge" Manufacturer="Jirkas-prog" Version="$(var.Version)"
+           UpgradeCode="F4C39CF2-AA9E-430D-9019-4BE2050FA40B" Scope="perUser"
+           Language="1033" Codepage="1250" InstallerVersion="500">
+    <MajorUpgrade IgnoreLanguage="yes" DowngradeErrorMessage="A newer version of OrcaBridge is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Bridge.ico" SourceFile="build\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Bridge.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Jirkas-prog/orca-bridge#readme" />
+    <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="Programs" Name="Programs">
+        <Directory Id="INSTALLDIR" Name="OrcaBridge">
+          <Component Id="Manager" Guid="E4B33D97-74FF-4D0E-9E31-FBB2DA8B10BB">
+            <RegistryValue Root="HKCU" Key="Software\OrcaBridge" Name="Manager" Type="string"
+                           Value="$(var.Version)" KeyPath="yes" />
+            <File Id="ManagerExe" Name="OrcaBridgeManager.exe" Source="dist\OrcaBridgeManager.exe" />
+            <File Id="PluginZip" Name="OrcaBridge-plugin.zip" Source="tmp\OrcaBridge-plugin.zip" />
+            <File Id="UserGuide" Name="User Guide.md" Source="docs\USER-GUIDE.md" />
+            <File Id="RustNotices" Name="COPYRIGHT-library.html" Source="dist\COPYRIGHT-library.html" />
+            <File Id="Notices" Name="THIRD-PARTY.txt" Source="dist\THIRD-PARTY.txt" />
+            <Shortcut Id="StartLink" Directory="ProgramMenuFolder" Name="OrcaBridge"
+                      Target="[#ManagerExe]" WorkingDirectory="INSTALLDIR" Icon="Bridge.ico" />
+            <Shortcut Id="DesktopLink" Directory="DesktopFolder" Name="OrcaBridge"
+                      Target="[#ManagerExe]" WorkingDirectory="INSTALLDIR" Icon="Bridge.ico" />
+            <RemoveFolder Id="RemoveApp" Directory="INSTALLDIR" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <!-- The manager, never the print helper, performs a guarded removal. -->
+    <CustomAction Id="RemoveBridge" FileRef="ManagerExe" ExeCommand="--uninstall" Execute="immediate" Return="check" />
+    <CustomAction Id="StopPrevious" FileRef="ManagerExe" ExeCommand="--stop" Execute="immediate" Return="check" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveBridge" Before="InstallValidate" Condition="Installed AND REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="StopPrevious" Before="RemoveBridge" Condition="Installed AND UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+    <Feature Id="Main"><ComponentRef Id="Manager" /></Feature>
+  </Package>
+</Wix>
