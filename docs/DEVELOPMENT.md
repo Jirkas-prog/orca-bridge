@@ -40,7 +40,7 @@ The real signed portable OrcaSlicer 2.5.5 loaded the adapter and the derived P1S
 Keep all test artifacts, local profiles, logs, downloaded development tools and printer content outside release packages. No code signing certificate is bundled.
 ## Windows packaging and tests
 
-The native notification window runs on the manager thread. A cold tray launch waits for a Windows message without creating a graphics context. The setup UI opens on demand. A second launcher forwards the open request. The tray preference and the last setup step live in manager.json, separate from the shared handoff settings. The login switch writes a quoted per-user Run command with --startup.
+The MSI installs one Start menu shortcut. Packaging checks the decompiled shortcut table. Fresh settings disable the tray and startup, and closing the window exits the process. A saved tray preference takes precedence on upgrade. The native notification window runs on the manager thread. An opted-in tray launch waits for a Windows message without creating a graphics context. A second launcher forwards the open request. The tray preference and the last setup step live in manager.json, separate from the shared handoff settings. The login switch writes a quoted per-user Run command with --startup. The manager ignores this argument if the matching Run entry is absent.
 
 Run the normal release build after offline tests. The packaging script verifies the ZIP and decompiles the MSI to compare the manager, plugin payload, guide and notices. It also builds the Rust bootstrapper and checks that --extract returns the identical MSI. The optional --quiet flag suppresses the prompt and window for managed installations. The setup launcher never grants Orca permissions or starts a print.
 

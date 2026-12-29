@@ -794,10 +794,17 @@ impl Manager {
         row(
             ui,
             l.t("Ikona u hodin", "Show tray icon"),
-            l.t(
-                "Po zavření okna nechá správce na pozadí.",
-                "Keep the manager running after closing the window.",
-            ),
+            if self.desktop.tray {
+                l.t(
+                    "Po zavření okna poběží správce na pozadí.",
+                    "Closing the window keeps the manager running.",
+                )
+            } else {
+                l.t(
+                    "Zavřením správce ukončíš. Doplněk v Orce funguje dál.",
+                    "Closing the window exits the manager. The plugin still works.",
+                )
+            },
             116.,
             |ui| switch(ui, l, &mut icon),
         );

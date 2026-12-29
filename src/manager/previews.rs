@@ -100,6 +100,7 @@ fn guided_setup() {
     do_change(&paths, Action::Apply, Some(&pkg)).unwrap();
     let ctx = Context::default();
     let mut m = Manager::new(&ctx, paths.clone());
+    assert!(!m.desktop.tray, "a fresh install must exit on close");
     m.busy = Ok(false);
     m.connect = true;
     m.login = false;
@@ -164,7 +165,7 @@ fn guided_setup() {
         }
     }
     let d = Desktop {
-        tray: false,
+        tray: true,
         completed: false,
         step: 3,
     };
@@ -172,6 +173,7 @@ fn guided_setup() {
     assert_eq!(Desktop::read(&paths), d);
     fs::write(paths.home.join("manager.json"), br#"{"step":241}"#).unwrap();
     assert_eq!(Desktop::read(&paths).step, 5);
+    assert!(!Desktop::read(&paths).tray);
     fs::write(paths.home.join("manager.json"), b"invalid").unwrap();
     assert_eq!(Desktop::read(&paths), Desktop::default());
 }

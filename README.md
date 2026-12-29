@@ -4,7 +4,7 @@
 
 Choose a virtual AMS slot in OrcaSlicer and review the current sliced plate in Bambu Connect before you send it. OrcaBridge is an independent Windows x64 utility for the **Bambu Lab P1S with a 0.4 mm nozzle**.
 
-**[Download OrcaBridge for Windows](https://github.com/Jirkas-prog/orca-bridge/releases/download/v1.0.0/OrcaBridge-Setup.exe)** · [MSI](https://github.com/Jirkas-prog/orca-bridge/releases/download/v1.0.0/OrcaBridge-1.0.0-x64.msi) · [Release and checksums](https://github.com/Jirkas-prog/orca-bridge/releases/tag/v1.0.0) · [Jirka Store](https://github.com/Jirkas-prog/jirka-store#readme)
+**[Download OrcaBridge for Windows](https://github.com/Jirkas-prog/orca-bridge/releases/download/v1.0.1/OrcaBridge-Setup.exe)** · [MSI](https://github.com/Jirkas-prog/orca-bridge/releases/download/v1.0.1/OrcaBridge-1.0.1-x64.msi) · [Release and checksums](https://github.com/Jirkas-prog/orca-bridge/releases/tag/v1.0.1) · [Jirka Store](https://github.com/Jirkas-prog/jirka-store#readme)
 
 [Setup](#set-up-orcabridge) · [Printing](#review-a-plate) · [Tray controls](#tray-controls) · [User guide](docs/USER-GUIDE.md) · [Development](docs/DEVELOPMENT.md)
 
@@ -13,7 +13,7 @@ Choose a virtual AMS slot in OrcaSlicer and review the current sliced plate in B
 ## Set up OrcaBridge
 
 1. In Jirka Store, find **OrcaBridge** in the desktop catalog. Save the verified installer and run it. You can also use either download above. The installers are unsigned. Compare the SHA-256 with the release before opening a direct download.
-2. Open **Start → OrcaBridge**. The six-step guide remembers your progress. Select English or Czech and decide whether you want a tray icon and automatic startup.
+2. Open **Start → OrcaBridge**. The six-step guide remembers your progress. Select English or Czech. The installer adds only a Start menu shortcut.
 3. Install [OrcaSlicer 2.5.5 for Windows x64](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.5) and [Bambu Connect Beta](https://wiki.bambulab.com/en/software/bambu-connect#download). [Bambu Studio](https://bambulab.com/en/download/studio) is an optional slicer. Connect handles the final review.
 4. Open Orca once, enable the original **P1S 0.4** preset and save. Wait for any active print to finish before closing Orca and the standalone helper. In the guide, review the target account and install the included plugin.
 5. Start Orca, open **Plugins** beside **File** and enable **OrcaBridge**. Check the helper path, process, thread and pipe permissions before accepting. Keep your original printer profile for monitoring.
@@ -28,7 +28,9 @@ The four default slots are virtual. They contain no live inventory. Choose 0–1
 
 ## Tray controls
 
-Left-click the icon near the clock to open the manager. Right-click for a short menu with setup, plugin enablement, Windows startup, icon visibility and Exit. Closing the window keeps the manager running only when the icon is enabled. Exiting the manager leaves the installed plugin available to Orca.
+By default, closing the window exits the manager. OrcaSlicer starts the transfer helper when you print with the bridge profile. You can reopen settings from **Start → OrcaBridge**.
+
+**Show tray icon** and **Start with Windows** are both off by default. If you enable the icon, the manager stays available after you close its window. Left-click the icon to reopen it. Right-click for setup, plugin controls, startup options and Exit.
 
 ## Update or uninstall
 
@@ -38,6 +40,6 @@ Use **Maintenance** to remove only the plugin. To remove the installed manager, 
 
 ## Compatibility and source
 
-Version 1.0.0 targets Windows x64, OrcaSlicer 2.5.5 and Bambu Connect Beta. The manager, helper and setup launcher use Rust. Orca's [printer-agent interface](https://github.com/OrcaSlicer/OrcaSlicer/tree/v2.5.5/src/slic3r/plugin/pluginTypes/printerAgent) loads a small Python adapter using its own interpreter. You do not need a separate Python installation to run the plugin.
+Version 1.0.1 targets Windows x64, OrcaSlicer 2.5.5 and Bambu Connect Beta. The manager, helper and setup launcher use Rust. Orca's [printer-agent interface](https://github.com/OrcaSlicer/OrcaSlicer/tree/v2.5.5/src/slic3r/plugin/pluginTypes/printerAgent) loads a small Python adapter using its own interpreter. You do not need a separate Python installation to run the plugin.
 
 Tests cover local fixtures, simulated handoffs and rendered interfaces. A live print has not been validated for this release. OrcaBridge has no direct printer controls and is independent of OrcaSlicer and Bambu Lab. This repository does not include their applications. The release includes third-party notices. No separate open-source license is granted for the original OrcaBridge code.

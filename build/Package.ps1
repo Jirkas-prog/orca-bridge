@@ -80,6 +80,10 @@ if ($LASTEXITCODE) {throw 'MSI build failed'}
 if ($LASTEXITCODE) {throw 'MSI verification failed'}
 [xml]$package = Get-Content 'tmp\msi-test.wxs' -Encoding UTF8 -Raw
 if ($package.Wix.Package.Version -ne $version) {throw 'Version mismatch'}
+$links = @($package.SelectNodes("//*[local-name()='Shortcut']"))
+if ($links.Count -ne 1 -or $links[0].Directory -ne 'ProgramMenuFolder' -or $links[0].Target -ne '[#ManagerExe]') {
+    throw 'Only the Start menu shortcut to the manager is expected'
+}
 $files=@{ManagerExe=$manager;PluginZip=$bundle;UserGuide='docs\USER-GUIDE.md';Notices='dist\THIRD-PARTY.txt';RustNotices='dist\COPYRIGHT-library.html'}
 foreach($id in $files.Keys){
     if((Get-FileHash $files[$id]).Hash -ne (Get-FileHash "tmp\msi-check\File\$id").Hash){throw "MSI payload mismatch $id"}

@@ -8,7 +8,6 @@
     <Property Id="ARPPRODUCTICON" Value="Bridge.ico" />
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="ARPHELPLINK" Value="https://github.com/Jirkas-prog/orca-bridge#readme" />
-    <StandardDirectory Id="DesktopFolder" />
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="Programs" Name="Programs">
         <Directory Id="INSTALLDIR" Name="OrcaBridge">
@@ -21,8 +20,6 @@
             <File Id="RustNotices" Name="COPYRIGHT-library.html" Source="dist\COPYRIGHT-library.html" />
             <File Id="Notices" Name="THIRD-PARTY.txt" Source="dist\THIRD-PARTY.txt" />
             <Shortcut Id="StartLink" Directory="ProgramMenuFolder" Name="OrcaBridge"
-                      Target="[#ManagerExe]" WorkingDirectory="INSTALLDIR" Icon="Bridge.ico" />
-            <Shortcut Id="DesktopLink" Directory="DesktopFolder" Name="OrcaBridge"
                       Target="[#ManagerExe]" WorkingDirectory="INSTALLDIR" Icon="Bridge.ico" />
             <RemoveFolder Id="RemoveApp" Directory="INSTALLDIR" On="uninstall" />
           </Component>

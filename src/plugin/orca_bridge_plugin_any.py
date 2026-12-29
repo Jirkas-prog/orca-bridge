@@ -4,7 +4,7 @@
 # name = "OrcaBridge"
 # description = "Virtuální sloty P1S → Bambu Connect. / P1S virtual slots. Review Send in Connect."
 # author = "OrcaBridge"
-# version = "1.0.0"
+# version = "1.0.1"
 # type = "printer-connection"
 # ///
 """OrcaSlicer 2.5.5 virtual destination. No printer connection or network socket."""
@@ -184,7 +184,7 @@ class BridgeAgent(orca.printer_agent.PrinterAgentBase):
         return not isinstance(config, dict) or config.get("import_only", False) is not False
 
     def get_agent_info(self):
-        return orca.printer_agent.AgentInfo(AGENT, "OrcaBridge", "1.0.0", "P1S → Bambu Connect")
+        return orca.printer_agent.AgentInfo(AGENT, "OrcaBridge", "1.0.1", "P1S → Bambu Connect")
 
     def get_filament_sync_mode(self):
         return orca.printer_agent.FilamentSyncMode.Pull

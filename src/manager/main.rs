@@ -39,7 +39,7 @@ enum Notice {
     Failed(Error),
 }
 
-#[derive(Copy, Clone, Serialize, Deserialize, PartialEq, Debug)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize, PartialEq, Debug)]
 #[serde(default)]
 struct Desktop {
     tray: bool,
@@ -47,15 +47,6 @@ struct Desktop {
     step: u8,
 }
 
-impl Default for Desktop {
-    fn default() -> Self {
-        Self {
-            tray: true,
-            completed: false,
-            step: 0,
-        }
-    }
-}
 impl Desktop {
     fn read(paths: &Paths) -> Self {
         let mut d: Self = fs::read(paths.home.join("manager.json"))
@@ -365,6 +356,9 @@ impl eframe::App for Session {
 
 fn run() -> Result<(), Error> {
     let arg = env::args_os().nth(1).unwrap_or_default();
+    if arg == "--startup" && !tray::startup() {
+        return Ok(());
+    }
     let paths = Paths::detect();
     let removing = arg == "--uninstall";
     let host = tray::Host::start(removing || arg == "--stop", &paths.home)?;

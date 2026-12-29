@@ -21,7 +21,11 @@ You can leave and return to Setup at any time. If the guide cannot find a machin
 
 ## Notification area
 
-Left-click to open the manager. Right-click for the short text menu. **Plugin enabled** reflects local files. When Orca or the helper is running the control is locked. Close them after the current print, then choose the control and confirm the requested change. The manager never closes Orca automatically.
+Open **Start → OrcaBridge** whenever you want to change settings. The installer creates no desktop shortcut. Upgrading from 1.0.0 removes the old installer shortcut from the desktop and keeps saved preferences.
+
+On a new installation, closing the window exits the manager completely. OrcaSlicer launches the transfer helper on demand. Leave **Show tray icon** and **Start with Windows** off for this behavior.
+
+If you enable **Show tray icon**, the manager stays in the notification area after you close its window. Left-click to open the manager. Right-click for the short text menu. **Plugin enabled** reflects local files. When Orca or the helper is running the control is locked. Close them after the current print, then choose the control and confirm the requested change. The manager never closes Orca automatically.
 
 **Start with Windows** is off by default. When enabled it opens the manager at sign-in, silently if **Show tray icon** is on. Clearing the icon option opens Settings so you can still control the manager. The next window close exits it. **Exit manager** ends this session without disabling the plugin. You can reopen it from Start.
 
