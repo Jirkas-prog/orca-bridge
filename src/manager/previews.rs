@@ -180,6 +180,17 @@ fn guided_setup() {
     fs::write(paths.home.join("manager.json"), br#"{"step":241}"#).unwrap();
     assert_eq!(Desktop::read(&paths).step, 5);
     assert!(!Desktop::read(&paths).tray);
+    let settings = Settings {
+        language: Language::En,
+        virtual_slots: 8,
+        automatic: false,
+        ..Settings::default()
+    };
+    let file = paths.home.join("settings.json");
+    settings.write(&file).unwrap();
+    fs::remove_file(&file).unwrap();
     fs::write(paths.home.join("manager.json"), b"invalid").unwrap();
-    assert_eq!(Desktop::read(&paths), Desktop::default());
+    assert!(Settings::read(&file) == settings);
+    assert_eq!(Desktop::read(&paths).step, 5);
+    assert!(!Desktop::read(&paths).tray);
 }

@@ -907,8 +907,8 @@ impl Bridge {
             problem(Problem::Save, l)
         } else {
             l.t(
-                "OrcaBridge 1.1.0   ·   Počet pozic změníš ve Správě doplňku.",
-                "OrcaBridge 1.1.0   ·   Change the number of slots in Plugin manager.",
+                "OrcaBridge 1.2.0   ·   Počet pozic změníš ve Správě doplňku.",
+                "OrcaBridge 1.2.0   ·   Change the number of slots in Plugin manager.",
             )
         };
         fit(&p, r(x, y + 474., w, 24.), msg, 13., colors.muted, false);

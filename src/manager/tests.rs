@@ -1,4 +1,5 @@
 use super::*;
+use std::fs;
 #[path = "previews.rs"]
 mod previews;
 use crate::{theme, Language, Manager, Page, Settings};
@@ -291,10 +292,15 @@ fn upgrade_real_release_in_sandbox() {
     assert!(saved["permissions"].is_null());
     assert_eq!(saved["capabilities"], m["capabilities"]);
     assert_eq!(Package::load(&p.cache()).unwrap().agent, next.agent);
+    // Upgrades keep the user's existing printer profile byte for byte.
+    // The newly packaged preset can have different line endings on Windows.
+    assert_eq!(
+        fs::read(p.profile().unwrap()).unwrap(),
+        fs::read(old.join(PRESET)).unwrap()
+    );
     for (key, file) in [
         (HELPER, p.home.join(HELPER)),
         (AGENT, p.plugin().join(AGENT)),
-        (PRESET, p.profile().unwrap()),
     ] {
         assert_eq!(
             fs::read(file).unwrap(),

@@ -76,6 +76,8 @@ Only standalone mode can look for a recent export. A normal project .3mf does no
 ## Files and removal
 
 - %LOCALAPPDATA%\OrcaBridge contains the helper, optional settings.json and the outbox. Each handoff leaves a local copy. Remove unneeded copies after closing Connect.
+- `state.redb` in the same folder holds recovery copies of `manager.json` and `settings.json`. The app imports valid files from earlier versions, including preferences changed by the separately installed helper. If a document is missing or damaged, the app tries its saved copy. Close both programs before backing up these files. Keep them private because they can include local paths.
+- Restoring the wizard step, language, tray choices and virtual slot preferences never installs the plugin, sends a job or replays a handoff. The current plugin installation is checked separately.
 - The adapter is under %APPDATA%\OrcaSlicer\orca_plugins\orca_bridge_plugin_any.py. The new machine preset is in the selected Orca account's machine directory. The adapter requests one fixed command and one worker thread. Orca may ask separately for unnamed read/write handles used by the process pipes. No full access or network grant is requested.
 - If the profile is missing, verify the plugin is enabled in Orca's plugin manager and the P1S 0.4 system preset is enabled. The guide offers a choice of accounts when more than one local machine folder is available. The optional legacy ZIP installer accepts -AccountFolder.
 - Select the original printer profile when returning to the normal printer connection.

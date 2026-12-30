@@ -3,12 +3,13 @@ mod install;
 mod package;
 #[path = "../settings.rs"]
 mod settings;
+#[path = "../storage.rs"]
+mod storage;
 #[path = "../theme.rs"]
 mod theme;
 mod tray;
 mod view;
 use serde::{Deserialize, Serialize};
-use std::fs;
 use tray::Event;
 
 use eframe::egui::{self, Context, TextureHandle};
@@ -49,23 +50,15 @@ struct Desktop {
 
 impl Desktop {
     fn read(paths: &Paths) -> Self {
-        let mut d: Self = fs::read(paths.home.join("manager.json"))
+        let mut d: Self = storage::load(&paths.home.join("manager.json"), |_| true)
             .ok()
-            .and_then(|b| serde_json::from_slice(&b).ok())
+            .flatten()
             .unwrap_or_default();
         d.step = d.step.min(5);
         d
     }
     fn save(self, paths: &Paths) -> Result<(), Error> {
-        fs::create_dir_all(&paths.home)?;
-        let tmp = paths
-            .home
-            .join(format!("manager.{}.new", std::process::id()));
-        fs::write(
-            &tmp,
-            serde_json::to_vec_pretty(&self).map_err(|_| Error::Save)?,
-        )?;
-        fs::rename(tmp, paths.home.join("manager.json"))?;
+        storage::save(&paths.home.join("manager.json"), &self)?;
         Ok(())
     }
 }

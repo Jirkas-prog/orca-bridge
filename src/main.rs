@@ -3,6 +3,7 @@ mod agent;
 mod ams;
 mod connect;
 mod job;
+mod storage;
 mod view;
 
 use ams::Slot;

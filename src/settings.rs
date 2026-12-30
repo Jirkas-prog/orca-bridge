@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::{
-    env, fs,
+    env,
     path::{Path, PathBuf},
 };
 #[cfg_attr(feature = "offline-test", allow(dead_code))]
@@ -66,9 +66,9 @@ impl Default for Settings {
 }
 impl Settings {
     pub fn read(path: &Path) -> Self {
-        fs::read(path)
+        crate::storage::load::<Self>(path, |_| true)
             .ok()
-            .and_then(|b| serde_json::from_slice::<Self>(&b).ok())
+            .flatten()
             .map(|mut prefs| {
                 prefs.virtual_slots = prefs.virtual_slots.min(MAX_SLOTS);
                 prefs
@@ -76,10 +76,6 @@ impl Settings {
             .unwrap_or_default()
     }
     pub fn write(&self, path: &Path) -> Result<(), ()> {
-        let dir = path.parent().ok_or(())?;
-        fs::create_dir_all(dir).map_err(|_| ())?;
-        let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
-        fs::write(&tmp, serde_json::to_vec_pretty(self).map_err(|_| ())?).map_err(|_| ())?;
-        fs::rename(tmp, path).map_err(|_| ())
+        crate::storage::save(path, self).map_err(|_| ())
     }
 }
