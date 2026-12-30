@@ -1,7 +1,7 @@
 use super::*;
 #[path = "previews.rs"]
 mod previews;
-use crate::{Language, Manager, Page, Settings};
+use crate::{theme, Language, Manager, Page, Settings};
 use eframe::egui::{self, vec2, Context, Pos2, RawInput, Rect};
 use std::io::Cursor;
 use zip::{write::SimpleFileOptions, ZipWriter};
@@ -193,61 +193,64 @@ fn headless_settings_and_layout() {
     let mut app = Manager::new(&ctx, paths.clone());
     app.load(&bundle(&paths, "0.4.0", ""));
     app.busy = Ok(true);
-    for lang in [Language::En, Language::Cs] {
-        let old = app.prefs.clone();
-        app.prefs.language = lang;
-        app.prefs.automatic = !old.automatic;
-        app.prefs.virtual_slots = if lang == Language::Cs { 16 } else { 0 };
-        app.save(old);
-        assert!(app.prefs == Settings::read(&paths.home.join("settings.json")));
-        app.notice = None;
-        for (page, action) in [
-            (Page::Overview, None),
-            (Page::Preferences, None),
-            (Page::Maintenance, None),
-            (Page::Overview, Some(Action::Apply)),
-            (Page::Maintenance, Some(Action::Remove)),
-            (Page::Overview, Some(Action::Enable(false))),
-        ] {
-            app.page = page;
-            app.confirm = action;
-            for dpi in [1., 1.25, 1.5, 2.] {
-                for w in [585., 790.] {
-                    let mut raw = RawInput {
-                        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(w, 675.))),
-                        ..Default::default()
-                    };
-                    raw.viewports
-                        .get_mut(&egui::ViewportId::ROOT)
-                        .unwrap()
-                        .native_pixels_per_point = Some(dpi);
-                    let out = ctx.run(raw, |ctx| app.draw(ctx));
-                    let mut count = 0;
-                    let mut labels = Vec::new();
-                    for s in &out.shapes {
-                        if let egui::Shape::Text(t) = &s.shape {
-                            count += 1;
-                            let r = t.visual_bounding_rect();
-                            labels.push(t.galley.text());
-                            assert!(
-                                r.right() <= w + 1. && r.left() >= -1.,
-                                "width={w} dpi={dpi} {:?} {}",
-                                r,
-                                t.galley.text()
-                            );
-                        }
-                    }
-                    assert!(count >= 6);
-                    if w == 790. && action.is_none() {
-                        let button = match page {
-                            Page::Guide => "English",
-                            Page::Overview => lang.t("Aktualizovat", "Update"),
-                            Page::Preferences => "English",
-                            Page::Maintenance => lang.t("Odinstalovat…", "Uninstall…"),
+    for appearance in theme::Appearance::ALL {
+        for lang in [Language::En, Language::Cs] {
+            let old = app.prefs.clone();
+            app.prefs.language = lang;
+            app.prefs.appearance = appearance;
+            app.prefs.automatic = !old.automatic;
+            app.prefs.virtual_slots = if lang == Language::Cs { 16 } else { 0 };
+            app.save(old);
+            assert!(app.prefs == Settings::read(&paths.home.join("settings.json")));
+            app.notice = None;
+            for (page, action) in [
+                (Page::Overview, None),
+                (Page::Preferences, None),
+                (Page::Maintenance, None),
+                (Page::Overview, Some(Action::Apply)),
+                (Page::Maintenance, Some(Action::Remove)),
+                (Page::Overview, Some(Action::Enable(false))),
+            ] {
+                app.page = page;
+                app.confirm = action;
+                for dpi in [1., 1.25, 1.5, 2.] {
+                    for w in [585., 790.] {
+                        let mut raw = RawInput {
+                            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(w, 675.))),
+                            ..Default::default()
                         };
-                        assert!(labels.contains(&button), "{labels:?}");
+                        raw.viewports
+                            .get_mut(&egui::ViewportId::ROOT)
+                            .unwrap()
+                            .native_pixels_per_point = Some(dpi);
+                        let out = ctx.run(raw, |ctx| app.draw(ctx));
+                        let mut count = 0;
+                        let mut labels = Vec::new();
+                        for s in &out.shapes {
+                            if let egui::Shape::Text(t) = &s.shape {
+                                count += 1;
+                                let r = t.visual_bounding_rect();
+                                labels.push(t.galley.text());
+                                assert!(
+                                    r.right() <= w + 1. && r.left() >= -1.,
+                                    "width={w} dpi={dpi} {:?} {}",
+                                    r,
+                                    t.galley.text()
+                                );
+                            }
+                        }
+                        assert!(count >= 6);
+                        if w == 790. && action.is_none() {
+                            let button = match page {
+                                Page::Guide => "English",
+                                Page::Overview => lang.t("Aktualizovat", "Update"),
+                                Page::Preferences => "English",
+                                Page::Maintenance => lang.t("Odinstalovat…", "Uninstall…"),
+                            };
+                            assert!(labels.contains(&button), "{labels:?}");
+                        }
+                        assert!(!ctx.tessellate(out.shapes, out.pixels_per_point).is_empty());
                     }
-                    assert!(!ctx.tessellate(out.shapes, out.pixels_per_point).is_empty());
                 }
             }
         }

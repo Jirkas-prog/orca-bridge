@@ -4,7 +4,7 @@
 # name = "OrcaBridge"
 # description = "Virtuální sloty P1S → Bambu Connect. / P1S virtual slots. Review Send in Connect."
 # author = "OrcaBridge"
-# version = "1.0.1"
+# version = "1.1.0"
 # type = "printer-connection"
 # ///
 """OrcaSlicer 2.5.5 virtual destination. No printer connection or network socket."""
@@ -114,15 +114,20 @@ class BridgeAgent(orca.printer_agent.PrinterAgentBase):
 
     def get_config_ui(self):
         return """<style>
-        body{margin:0;padding:16px;font:14px/1.5 "Segoe UI",sans-serif;color:#172125}
-        [data-orca-theme=dark] body{color:#f1f4f9}
+        :root{color-scheme:light;--surface:#fff;--ink:#112746;--action:#155fd2;--edge:#7187a5;--focus:#1053b5}
+        [data-orca-theme=dark]{color-scheme:dark;--surface:#192333;--ink:#f2f6ff;--action:#154989;--edge:#82a5cc;--focus:#9fceff}
+        @media(prefers-color-scheme:dark){
+          :root:not([data-orca-theme]){color-scheme:dark;--surface:#192333;--ink:#f2f6ff;--action:#154989;--edge:#82a5cc;--focus:#9fceff}
+        }
+        body{margin:0;padding:16px;font:14px/1.5 "Segoe UI",sans-serif;background:var(--surface);color:var(--ink)}
+        :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         header{display:flex;justify-content:space-between;align-items:center;font-size:18px}
         label{display:block;font-weight:600;margin:18px 0 8px}
-        button,select{font:inherit;background:transparent;color:inherit;border:1px solid #879699;
+        button,select{font:inherit;background:transparent;color:inherit;border:1px solid var(--edge);
           border-radius:6px;padding:6px 12px;cursor:pointer}
-        option{background:white;color:#172125}
-        #save{background:#35d98b;color:#081c15;border-color:#35d98b;font-weight:600}
-        button:disabled{opacity:.55;cursor:default}
+        option{background:var(--surface);color:var(--ink)}
+        #save{background:var(--action);color:white;border-color:var(--edge);font-weight:600}
+        button:disabled,#save:disabled{color:var(--ink);background:var(--surface);border-style:dashed;cursor:default}
         input{accent-color:#00a269;width:17px;height:17px;vertical-align:middle}
         small{display:block;margin:20px 0 0;padding-top:12px;border-top:1px solid #80808065}
         </style>
@@ -184,7 +189,7 @@ class BridgeAgent(orca.printer_agent.PrinterAgentBase):
         return not isinstance(config, dict) or config.get("import_only", False) is not False
 
     def get_agent_info(self):
-        return orca.printer_agent.AgentInfo(AGENT, "OrcaBridge", "1.0.1", "P1S → Bambu Connect")
+        return orca.printer_agent.AgentInfo(AGENT, "OrcaBridge", "1.1.0", "P1S → Bambu Connect")
 
     def get_filament_sync_mode(self):
         return orca.printer_agent.FilamentSyncMode.Pull

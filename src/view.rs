@@ -40,34 +40,31 @@ fn touch(ui: &mut Ui, area: Rect, id: &str, on: bool) -> Response {
     }
 }
 fn button(ui: &mut Ui, b: Rect, s: &str, active: bool, primary: bool) -> bool {
+    let colors = palette(ui.ctx());
     let response = touch(ui, b, s, active);
     let hover = active && response.hovered();
     let (fill, edge, col) = if !active {
-        (
-            Color32::from_rgb(41, 47, 54),
-            EDGE,
-            Color32::from_rgb(138, 148, 160),
-        )
+        (colors.hover, colors.edge, colors.muted)
     } else if primary {
         (
-            if hover {
-                Color32::from_rgb(93, 235, 166)
-            } else {
-                GREEN
-            },
-            GREEN,
-            BLACK,
+            if hover { colors.pressed } else { colors.action },
+            colors.outline,
+            Color32::WHITE,
         )
     } else if hover {
-        (HOVER, MUTED, LABEL)
+        (colors.hover, colors.muted, colors.label)
     } else {
-        (CARD, EDGE, LABEL)
+        (colors.card, colors.edge, colors.label)
     };
     boxy(
         ui.painter(),
         b,
         fill,
-        if response.has_focus() { GREEN } else { edge },
+        if response.has_focus() {
+            colors.green
+        } else {
+            edge
+        },
         8,
     );
     middle(
@@ -143,33 +140,34 @@ fn slot_tile(
     enabled: bool,
     lang: Language,
 ) -> bool {
+    let colors = palette(ui.ctx());
     let name = slot.label();
     let resp = touch(ui, area, &name, enabled);
     let p = ui.painter();
     let col = if selected {
-        GREEN
+        colors.green
     } else if enabled {
-        LABEL
+        colors.label
     } else {
-        MUTED
+        colors.muted
     };
     let fill = if selected {
-        Color32::from_rgb(20, 46, 39)
+        colors.selected
     } else if enabled && resp.hovered() {
-        HOVER
+        colors.hover
     } else {
-        CARD
+        colors.card
     };
     boxy(
         p,
         area,
         fill,
         if selected || resp.has_focus() {
-            GREEN
+            colors.green
         } else if enabled && resp.hovered() {
-            MUTED
+            colors.muted
         } else {
-            EDGE
+            colors.edge
         },
         11,
     );
@@ -177,7 +175,7 @@ fn slot_tile(
         p.rect_stroke(
             area.shrink(1.),
             10,
-            Stroke::new(1.0_f32, GREEN),
+            Stroke::new(1.0_f32, colors.green),
             StrokeKind::Inside,
         );
     }
@@ -185,10 +183,10 @@ fn slot_tile(
     label(p, pt + vec2(15., 20.), &name, 15., col, true);
     let mark = area.right_top() + vec2(-20., 20.);
     if selected {
-        p.circle_filled(mark, 9., GREEN);
-        tick(p, mark, BLACK)
+        p.circle_filled(mark, 9., colors.green);
+        tick(p, mark, colors.on_green)
     } else if enabled {
-        p.circle_stroke(mark, 8., Stroke::new(1.40_f32, MUTED));
+        p.circle_stroke(mark, 8., Stroke::new(1.40_f32, colors.muted));
     }
     let center = area.center() + vec2(0., 0.);
     let text = match slot {
@@ -279,6 +277,8 @@ pub(crate) fn problem(e: Problem, lang: Language) -> &'static str {
 }
 impl Bridge {
     pub fn draw(&mut self, ctx: &Context) {
+        self.prefs.appearance.apply(ctx);
+        let colors = palette(ctx);
         let l = self.prefs.language;
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
             self.settings = false
@@ -306,7 +306,7 @@ impl Bridge {
             }
         }
         CentralPanel::default()
-            .frame(Frame::NONE.fill(BG))
+            .frame(Frame::NONE.fill(colors.bg))
             .show(ctx, |ui| {
                 ScrollArea::both()
                     .auto_shrink([false, false])
@@ -320,22 +320,33 @@ impl Bridge {
                         let x = area.center().x - w / 2.;
                         let y = area.top();
                         let p = ui.painter().clone();
-                        p.rect_filled(r(area.left(), y, area.width(), 65.), 0, HEADER);
+                        p.rect_filled(r(area.left(), y, area.width(), 65.), 0, colors.header);
                         p.image(
                             self.icon.id(),
                             r(x + 22., y + 13., 39., 39.),
                             r(0., 0., 1., 1.),
                             Color32::WHITE,
                         );
-                        label(&p, pos2(x + 69., y + 31.), "OrcaBridge", 21., LABEL, true);
+                        label(
+                            &p,
+                            pos2(x + 69., y + 31.),
+                            "OrcaBridge",
+                            21.,
+                            Color32::WHITE,
+                            true,
+                        );
                         if w > 720. {
-                            p.vline(x + 198., y + 22.0..=y + 43., Stroke::new(1.0_f32, EDGE));
+                            p.vline(
+                                x + 198.,
+                                y + 22.0..=y + 43.,
+                                Stroke::new(1.0_f32, colors.edge),
+                            );
                             label(
                                 &p,
                                 pos2(x + 215., y + 33.),
                                 "OrcaSlicer   →   Bambu Connect",
                                 14.,
-                                MUTED,
+                                ON_HEADER,
                                 false,
                             );
                         }
@@ -370,12 +381,13 @@ impl Bridge {
                 area.center(),
                 l.t("Pusť sem soubor .gcode.3mf", "Drop a .gcode.3mf here"),
                 23.,
-                GREEN,
+                Color32::WHITE,
                 true,
             );
         }
     }
     fn main_panel(&mut self, ui: &mut Ui, content: Rect) {
+        let colors = palette(ui.ctx());
         let l = self.prefs.language;
         let p = ui.painter().clone();
         let x = content.left();
@@ -386,7 +398,7 @@ impl Bridge {
         let preview_h = content.height() - 369.;
         let compact = w < 650.;
         let title = l.t("Tisková úloha", "Print job");
-        label(&p, pos2(x, y + 31.), title, 18., LABEL, true);
+        label(&p, pos2(x, y + 31.), title, 18., colors.label, true);
         if button(
             ui,
             r(right - 246., y + 14., 106., 34.),
@@ -407,11 +419,11 @@ impl Bridge {
             self.choose()
         }
         let panel = r(x, top, w, preview_h);
-        boxy(&p, panel, CARD, EDGE, 12);
+        boxy(&p, panel, colors.card, colors.edge, 12);
         let side = if compact { 159. } else { w * 0.31 };
         let thumb = r(x + 1., top + 1., side, preview_h - 2.);
         let crop = p.with_clip_rect(thumb.shrink(1.).intersect(ui.clip_rect()));
-        crop.rect_filled(thumb, 10, Color32::from_rgb(21, 26, 32));
+        crop.rect_filled(thumb, 10, colors.bg);
         let center = thumb.center();
         for n in -15..=15 {
             let offset = vec2(0., n as f32 * 14.);
@@ -419,7 +431,7 @@ impl Bridge {
                 let ray = vec2(side, side * 0.33 * d);
                 crop.line_segment(
                     [center + offset - ray, center + offset + ray],
-                    Stroke::new(0.60_f32, Color32::from_rgb(40, 48, 57)),
+                    Stroke::new(0.60_f32, colors.edge),
                 );
             }
         }
@@ -433,7 +445,7 @@ impl Bridge {
                 Color32::WHITE,
             );
         } else {
-            middle(&crop, center, "3MF", 32., MUTED, true);
+            middle(&crop, center, "3MF", 32., colors.muted, true);
         }
         let dx = thumb.right() + if compact { 16. } else { 23. };
         let width = right - dx - 15.;
@@ -444,7 +456,7 @@ impl Bridge {
                 name,
                 &j.name,
                 if compact { 18. } else { 21. },
-                LABEL,
+                colors.label,
                 true,
             );
             ui.interact(name, Id::new("source"), Sense::hover())
@@ -455,7 +467,7 @@ impl Bridge {
                 r(dx, top + 44., width, 23.),
                 &format!("{}   ·   {} mm   ·   {}", j.machine, nozzle, j.bed),
                 13.5,
-                MUTED,
+                colors.muted,
                 false,
             );
             let section_y = top + preview_h * 0.5;
@@ -480,7 +492,7 @@ impl Bridge {
             ];
             for (i, (key, val)) in metrics.iter().enumerate() {
                 let at = dx + width * i as f32 / 3.;
-                label(&p, pos2(at, section_y), key, 12.5, MUTED, false);
+                label(&p, pos2(at, section_y), key, 12.5, colors.muted, false);
                 let mut xval = at;
                 if i == 0 {
                     if let Some([a, b, c]) = j.color {
@@ -497,7 +509,7 @@ impl Bridge {
                     r(xval, section_y + 11., width / 3. - (xval - at) - 3., 26.),
                     val,
                     if compact { 14.5 } else { 16. },
-                    LABEL,
+                    colors.label,
                     true,
                 );
             }
@@ -510,7 +522,7 @@ impl Bridge {
                         "Orca warning • check the plate settings",
                     ),
                     12.5,
-                    AMBER,
+                    colors.amber,
                     false,
                 );
             }
@@ -524,7 +536,7 @@ impl Bridge {
                     l.t("Přetáhni sem nařezaný soubor", "Drop a sliced plate here")
                 },
                 18.,
-                LABEL,
+                colors.label,
                 true,
             );
             fit(
@@ -535,7 +547,7 @@ impl Bridge {
                     "In Orca, choose “Export plate sliced file”.",
                 ),
                 14.,
-                MUTED,
+                colors.muted,
                 false,
             );
             label(
@@ -543,7 +555,7 @@ impl Bridge {
                 pos2(dx, top + preview_h / 2. + 33.),
                 ".gcode.3mf",
                 14.,
-                GREEN,
+                colors.green,
                 true,
             );
         }
@@ -553,7 +565,7 @@ impl Bridge {
             pos2(x, y),
             l.t("Virtuální pozice", "Virtual slots"),
             18.,
-            LABEL,
+            colors.label,
             true,
         );
         let count = self.prefs.virtual_slots;
@@ -583,7 +595,7 @@ impl Bridge {
                     "Any material • review your choice in Connect",
                 ),
                 13.,
-                MUTED,
+                colors.muted,
                 false,
             );
         }
@@ -603,7 +615,7 @@ impl Bridge {
             }
         }
         let foot = content.bottom() - 86.;
-        p.hline(x..=right, foot, Stroke::new(1.0_f32, EDGE));
+        p.hline(x..=right, foot, Stroke::new(1.0_f32, colors.edge));
         let id = self.selected.map(Slot::label).unwrap_or_default();
         let default_text = if self.selected.is_none() {
             if self.job.is_none() {
@@ -625,33 +637,36 @@ impl Bridge {
             None => (
                 default_text,
                 if self.selected.is_some() {
-                    GREEN
+                    colors.green
                 } else {
-                    MUTED
+                    colors.muted
                 },
             ),
             Some(Phase::Opening) => (
                 l.t("Připravuji kopii desky…", "Preparing plate copy…")
                     .into(),
-                GREEN,
+                colors.green,
             ),
             Some(Phase::Import) => (
                 l.t("Otevírám Bambu Connect…", "Opening Bambu Connect…")
                     .into(),
-                GREEN,
+                colors.green,
             ),
             Some(Phase::Options) => (
                 l.t("Načítám volby tisku…", "Reading print options…").into(),
-                GREEN,
+                colors.green,
             ),
-            Some(Phase::Choosing) => (format!("{} {}", l.t("Ověřuji", "Verifying"), id), GREEN),
+            Some(Phase::Choosing) => (
+                format!("{} {}", l.t("Ověřuji", "Verifying"), id),
+                colors.green,
+            ),
             Some(Phase::Verified) => (
                 format!(
                     "{}  ·  {}",
                     id,
                     l.t("Vybráno v Bambu Connect", "Selected in Bambu Connect")
                 ),
-                GREEN,
+                colors.green,
             ),
             Some(Phase::Manual) => (
                 format!(
@@ -659,14 +674,14 @@ impl Bridge {
                     id,
                     l.t("Vyber v Connectu", "Choose in Connect")
                 ),
-                AMBER,
+                colors.amber,
             ),
-            Some(Phase::Failed(e)) => (problem(e, l).into(), RED),
+            Some(Phase::Failed(e)) => (problem(e, l).into(), colors.red),
         };
         let btn_w = if compact { 225. } else { 262. };
         let info_rect = r(x + 20., foot + 11., w - btn_w - 34., 30.);
         status_icon(&p, pos2(x + 6., info_rect.center().y), col);
-        fit(&p, info_rect, &headline, 14.5, LABEL, true);
+        fit(&p, info_rect, &headline, 14.5, colors.label, true);
         ui.interact(info_rect, Id::new("status"), Sense::hover())
             .on_hover_text(headline);
         let note = if self.job.as_ref().is_some_and(|j| j.filament_count > 1) {
@@ -685,7 +700,7 @@ impl Bridge {
             r(x + 20., foot + 40., w - btn_w - 34., 22.),
             note,
             13.,
-            MUTED,
+            colors.muted,
             false,
         );
         let on = self.selected.is_some() && !self.busy();
@@ -700,6 +715,7 @@ impl Bridge {
         }
     }
     fn preferences(&mut self, ui: &mut Ui, content: Rect) {
+        let colors = palette(ui.ctx());
         let p = ui.painter().clone();
         let l = self.prefs.language;
         let x = content.left();
@@ -711,7 +727,7 @@ impl Bridge {
             pos2(x, y + 34.),
             l.t("Nastavení", "Settings"),
             21.,
-            LABEL,
+            colors.label,
             true,
         );
         if button(
@@ -738,10 +754,30 @@ impl Bridge {
             self.manager_error = std::process::Command::new(path).spawn().is_err();
         }
         let mut change = false;
+        label(
+            &p,
+            pos2(x + 18., y + 81.),
+            l.t("Vzhled", "Appearance"),
+            16.,
+            colors.label,
+            true,
+        );
+        for (i, choice) in Appearance::ALL.into_iter().enumerate() {
+            if button(
+                ui,
+                r(right - 303. + 100. * i as f32, y + 63., 94., 36.),
+                choice.title(l),
+                true,
+                self.prefs.appearance == choice,
+            ) {
+                self.prefs.appearance = choice;
+                change = true;
+            }
+        }
         for i in 0..4 {
-            let top = y + 65. + i as f32 * 91.;
-            let b = r(x, top, w, 80.);
-            boxy(&p, b, CARD, EDGE, 10);
+            let top = y + 112. + i as f32 * 81.;
+            let b = r(x, top, w, 74.);
+            boxy(&p, b, colors.card, colors.edge, 10);
             let (title, details) = match i {
                 0 => (
                     l.t("Jazyk", "Language"),
@@ -785,9 +821,9 @@ impl Bridge {
                     .into(),
                 ),
             };
-            label(&p, pos2(x + 18., top + 25.), title, 16., LABEL, true);
+            label(&p, pos2(x + 18., top + 25.), title, 16., colors.label, true);
             let note = r(x + 18., top + 39., w - 237., 26.);
-            fit(&p, note, &details, 13., MUTED, false);
+            fit(&p, note, &details, 13., colors.muted, false);
             ui.interact(note, ui.id().with(("row", i)), Sense::hover())
                 .on_hover_text(details);
             if i == 0 {
@@ -861,7 +897,7 @@ impl Bridge {
         if change {
             self.save()
         }
-        fit(&p,r(x,y+438.,w,30.),l.t("Zkratky    Ctrl+O   otevřít soubor     /     1–4   pozice     /     E   externí     /     F5   obnovit","Shortcuts    Ctrl+O   open file     /     1–4   slot     /     E   external     /     F5   refresh"),14.,MUTED,false);
+        fit(&p,r(x,y+438.,w,30.),l.t("Zkratky    Ctrl+O   otevřít soubor     /     1–4   pozice     /     E   externí     /     F5   obnovit","Shortcuts    Ctrl+O   open file     /     1–4   slot     /     E   external     /     F5   refresh"),14.,colors.muted,false);
         let msg = if self.manager_error {
             l.t(
                 "Nelze otevřít OrcaBridgeManager.exe.",
@@ -871,10 +907,10 @@ impl Bridge {
             problem(Problem::Save, l)
         } else {
             l.t(
-                "OrcaBridge 1.0.1   ·   Počet pozic změníš ve Správě doplňku.",
-                "OrcaBridge 1.0.1   ·   Change the number of slots in Plugin manager.",
+                "OrcaBridge 1.1.0   ·   Počet pozic změníš ve Správě doplňku.",
+                "OrcaBridge 1.1.0   ·   Change the number of slots in Plugin manager.",
             )
         };
-        fit(&p, r(x, y + 474., w, 24.), msg, 13., MUTED, false);
+        fit(&p, r(x, y + 474., w, 24.), msg, 13., colors.muted, false);
     }
 }

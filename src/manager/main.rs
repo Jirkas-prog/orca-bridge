@@ -294,7 +294,12 @@ impl eframe::App for Manager {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
             }
         }
-        if self.poll.elapsed() >= Duration::from_secs(2) {
+        // Tray messages wake egui directly. Do not enumerate processes or verify
+        // the installation while another window is in use.
+        let interested = ctx.input(|i| i.focused && i.viewport().minimized != Some(true))
+            && (self.page != Page::Preferences || self.confirm.is_some());
+        let period = Duration::from_secs(2);
+        if interested && self.poll.elapsed() >= period {
             self.poll = Instant::now();
             let busy = install::running();
             self.login = tray::startup();
@@ -309,7 +314,9 @@ impl eframe::App for Manager {
             }
             self.busy = busy;
         }
-        ctx.request_repaint_after(Duration::from_secs(2));
+        if interested {
+            ctx.request_repaint_after(period.saturating_sub(self.poll.elapsed()));
+        }
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.confirm = None;
         }

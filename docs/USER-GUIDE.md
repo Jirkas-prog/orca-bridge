@@ -1,5 +1,9 @@
 # OrcaBridge user guide
 
+## Appearance
+
+Open **Settings → Appearance** to follow Windows (the default) or select **Light** or **Dark blue**. The manager and standalone helper share the setting. The panel embedded in OrcaSlicer follows the host theme.
+
 ## First launch
 
 In Jirka Store, choose OrcaBridge and save the verified Windows setup file. Run **OrcaBridge-Setup.exe**. It contains the same per-user MSI as the standalone download and opens the guide when setup finishes. If you use the MSI directly, open **OrcaBridge** from Start. Installing the manager leaves a running Orca session alone.

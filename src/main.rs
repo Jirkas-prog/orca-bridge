@@ -230,7 +230,7 @@ impl Bridge {
                 self.message = Some(phase);
             }
         }
-        if self.follow && self.scan.elapsed() > Duration::from_secs(4) && !self.settings {
+        if self.follow && self.scan.elapsed() >= Duration::from_secs(4) && !self.settings {
             self.latest(false)
         }
         if self.transfer.is_none() {
@@ -241,7 +241,6 @@ impl Bridge {
                 self.open(path, false)
             }
         }
-        ctx.request_repaint_after(Duration::from_millis(if self.busy() { 110 } else { 1000 }));
     }
 }
 fn receive<T>(rx: &Receiver<T>, fallback: T) -> Option<T> {
@@ -254,7 +253,13 @@ fn receive<T>(rx: &Receiver<T>, fallback: T) -> Option<T> {
 impl eframe::App for Bridge {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.update_io(ctx);
-        self.draw(ctx)
+        self.draw(ctx);
+        // A button in draw() may have started a transfer or changed watch mode.
+        if self.busy() {
+            ctx.request_repaint_after(Duration::from_millis(110));
+        } else if self.follow && !self.settings {
+            ctx.request_repaint_after(Duration::from_secs(4).saturating_sub(self.scan.elapsed()));
+        }
     }
 }
 fn main() -> eframe::Result {
@@ -288,6 +293,7 @@ mod tests {
         assert!(Settings::read(&path).language == Language::Cs);
         let s = Settings {
             language: Language::En,
+            appearance: theme::Appearance::Dark,
             folder: Some("Zkouška".into()),
             automatic: false,
             virtual_slots: 9,

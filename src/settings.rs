@@ -46,6 +46,7 @@ impl Language {
 #[serde(default)]
 pub struct Settings {
     pub language: Language,
+    pub appearance: crate::theme::Appearance,
     pub folder: Option<PathBuf>,
     pub automatic: bool,
     pub virtual_slots: u8,
@@ -55,6 +56,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             language: Language::Cs,
+            appearance: crate::theme::Appearance::default(),
             folder: None,
             automatic: true,
             virtual_slots: 4,

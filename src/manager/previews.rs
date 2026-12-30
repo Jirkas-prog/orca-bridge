@@ -108,58 +108,64 @@ fn guided_setup() {
     let mut textures = Textures::default();
     let folder = Path::new("tmp/previews");
     fs::create_dir_all(folder).unwrap();
-    for lang in [Language::En, Language::Cs] {
-        m.prefs.language = lang;
-        let locale = lang.t("cs", "en");
-        for step in 0..=7 {
-            m.page = match step {
-                6 => Page::Overview,
-                7 => Page::Preferences,
-                _ => Page::Guide,
-            };
-            m.desktop.step = step.min(5);
-            for (width, scale) in [(585., 1.), (585., 1.25), (806., 2.), (806., 1.5)] {
-                let height = 630.;
-                let mut out = egui::FullOutput::default();
-                for _ in 0..3 {
-                    let mut raw = RawInput {
-                        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, height))),
-                        ..Default::default()
-                    };
-                    raw.viewports
-                        .get_mut(&egui::ViewportId::ROOT)
-                        .unwrap()
-                        .native_pixels_per_point = Some(scale);
-                    out = ctx.run(raw, |ctx| m.draw(ctx));
-                    textures.apply(std::mem::take(&mut out.textures_delta));
-                }
-                let mut has_next = false;
-                for s in &out.shapes {
-                    if let egui::Shape::Text(t) = &s.shape {
-                        let text = t.galley.text();
-                        let r = t.visual_bounding_rect();
-                        assert!(
-                            r.right() <= width + 1. && r.left() >= -1.,
-                            "step={step}, width={width}, {text}, {r:?}"
-                        );
-                        has_next |= text == lang.t("Pokračovat", "Continue")
-                            || text == lang.t("Dokončit", "Finish");
+    for (appearance, suffix) in [
+        (theme::Appearance::Dark, "-dark"),
+        (theme::Appearance::Light, ""),
+    ] {
+        m.prefs.appearance = appearance;
+        for lang in [Language::En, Language::Cs] {
+            m.prefs.language = lang;
+            let locale = lang.t("cs", "en");
+            for step in 0..=7 {
+                m.page = match step {
+                    6 => Page::Overview,
+                    7 => Page::Preferences,
+                    _ => Page::Guide,
+                };
+                m.desktop.step = step.min(5);
+                for (width, scale) in [(585., 1.), (585., 1.25), (806., 2.), (806., 1.5)] {
+                    let height = 630.;
+                    let mut out = egui::FullOutput::default();
+                    for _ in 0..3 {
+                        let mut raw = RawInput {
+                            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, height))),
+                            ..Default::default()
+                        };
+                        raw.viewports
+                            .get_mut(&egui::ViewportId::ROOT)
+                            .unwrap()
+                            .native_pixels_per_point = Some(scale);
+                        out = ctx.run(raw, |ctx| m.draw(ctx));
+                        textures.apply(std::mem::take(&mut out.textures_delta));
                     }
-                }
-                if width > 585. && step < 6 {
-                    assert!(has_next, "missing button, step {step}")
-                }
-                if width == 806. && scale == 1.5 {
-                    let shapes = ctx.tessellate(out.shapes, scale);
-                    let frame = textures.render(
-                        shapes,
-                        (width * scale) as u32,
-                        (height * scale) as u32,
-                        scale,
-                    );
-                    frame
-                        .save(folder.join(format!("{locale}-{step}.png")))
-                        .unwrap();
+                    let mut has_next = false;
+                    for s in &out.shapes {
+                        if let egui::Shape::Text(t) = &s.shape {
+                            let text = t.galley.text();
+                            let r = t.visual_bounding_rect();
+                            assert!(
+                                r.right() <= width + 1. && r.left() >= -1.,
+                                "step={step}, width={width}, {text}, {r:?}"
+                            );
+                            has_next |= text == lang.t("Pokračovat", "Continue")
+                                || text == lang.t("Dokončit", "Finish");
+                        }
+                    }
+                    if width > 585. && step < 6 {
+                        assert!(has_next, "missing button, step {step}")
+                    }
+                    if width == 806. && scale == 1.5 {
+                        let shapes = ctx.tessellate(out.shapes, scale);
+                        let frame = textures.render(
+                            shapes,
+                            (width * scale) as u32,
+                            (height * scale) as u32,
+                            scale,
+                        );
+                        frame
+                            .save(folder.join(format!("{locale}-{step}{suffix}.png")))
+                            .unwrap();
+                    }
                 }
             }
         }

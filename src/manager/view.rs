@@ -8,21 +8,22 @@ const CONNECT_URL: &str = "https://wiki.bambulab.com/en/software/bambu-connect#d
 const STUDIO_URL: &str = "https://bambulab.com/en/download/studio";
 
 fn steps(ui: &mut Ui, lines: &[&str]) {
+    let colors = palette(ui.ctx());
     for (n, text) in lines.iter().enumerate() {
         if n > 0 {
             line(ui);
         }
         ui.horizontal_top(|ui| {
             let (r, _) = ui.allocate_exact_size(vec2(25., 25.), Sense::hover());
-            ui.painter().circle_filled(r.center(), 12., GREEN);
+            ui.painter().circle_filled(r.center(), 12., colors.green);
             ui.painter().text(
                 r.center(),
                 Align2::CENTER_CENTER,
                 (n + 1).to_string(),
                 font(14., true),
-                BLACK,
+                colors.on_green,
             );
-            ui.add(Label::new(txt(*text, 15., LABEL, false)).wrap());
+            ui.add(Label::new(txt(*text, 15., colors.label, false)).wrap());
         });
     }
 }
@@ -30,15 +31,18 @@ fn txt(s: impl Into<String>, size: f32, color: Color32, bold: bool) -> RichText 
     RichText::new(s).font(font(size, bold)).color(color)
 }
 fn title(ui: &mut Ui, s: &str) {
-    ui.label(txt(s, 18., LABEL, true));
+    let colors = palette(ui.ctx());
+    ui.label(txt(s, 18., colors.label, true));
 }
 fn note(ui: &mut Ui, s: impl Into<String>) {
-    ui.label(txt(s, 14., MUTED, false));
+    let colors = palette(ui.ctx());
+    ui.label(txt(s, 14., colors.muted, false));
 }
 fn card(ui: &mut Ui, f: impl FnOnce(&mut Ui)) {
+    let colors = palette(ui.ctx());
     Frame::NONE
-        .fill(CARD)
-        .stroke(Stroke::new(1_f32, EDGE))
+        .fill(colors.card)
+        .stroke(Stroke::new(1_f32, colors.edge))
         .corner_radius(12)
         .inner_margin(Margin::symmetric(19, 15))
         .show(ui, |ui| {
@@ -48,24 +52,44 @@ fn card(ui: &mut Ui, f: impl FnOnce(&mut Ui)) {
         });
 }
 fn button(ui: &mut Ui, s: &str, active: bool, primary: bool) -> bool {
-    let (fg, bg, outline) = if primary && active {
-        (BLACK, GREEN, GREEN)
+    let colors = palette(ui.ctx());
+    let (fg, bg, outline) = if !active {
+        (colors.muted, colors.hover, colors.edge)
+    } else if primary {
+        (Color32::WHITE, colors.action, colors.outline)
     } else {
-        (LABEL, HOVER, EDGE)
+        (colors.label, colors.hover, colors.edge)
     };
     let b = Button::new(txt(s, 14., fg, true))
         .fill(bg)
         .stroke(Stroke::new(1_f32, outline))
         .corner_radius(8)
         .min_size(vec2(82., 36.));
-    ui.add_enabled(active, b)
-        .on_hover_cursor(CursorIcon::PointingHand)
-        .clicked()
+    readable_button(ui, b, active)
+}
+// egui's default disabled fade can make small labels unreadable.
+fn readable_button(ui: &mut Ui, b: Button<'_>, active: bool) -> bool {
+    let colors = palette(ui.ctx());
+    if !active {
+        ui.add(b.fill(colors.bg).sense(Sense::hover()));
+        return false;
+    }
+    let response = ui.add(b).on_hover_cursor(CursorIcon::PointingHand);
+    if response.hovered() || response.has_focus() {
+        ui.painter().rect_stroke(
+            response.rect.expand(2.),
+            9,
+            Stroke::new(1.5_f32, colors.outline),
+            StrokeKind::Outside,
+        );
+    }
+    response.clicked()
 }
 fn line(ui: &mut Ui) {
+    let colors = palette(ui.ctx());
     ui.add_space(4.);
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.), Sense::hover());
-    ui.painter().rect_filled(rect, 0, EDGE);
+    ui.painter().rect_filled(rect, 0, colors.edge);
     ui.add_space(4.);
 }
 fn switch(ui: &mut Ui, l: Language, on: &mut bool) {
@@ -79,10 +103,11 @@ fn switch(ui: &mut Ui, l: Language, on: &mut bool) {
     }
 }
 fn row(ui: &mut Ui, name: &str, desc: &str, space: f32, control: impl FnOnce(&mut Ui)) {
+    let colors = palette(ui.ctx());
     ui.horizontal(|ui| {
         ui.vertical(|ui| {
             ui.set_width((ui.available_width() - space).max(125.));
-            ui.label(txt(name, 16., LABEL, true));
+            ui.label(txt(name, 16., colors.label, true));
             note(ui, desc);
         });
         ui.with_layout(Layout::right_to_left(Align::Center), control);
@@ -145,50 +170,50 @@ impl Error {
 }
 
 impl Manager {
-    fn info(&self) -> (Color32, &'static str) {
+    fn info(&self, colors: Palette) -> (Color32, &'static str) {
         let l = self.prefs.language;
         match self.notice {
-            Some(Notice::Failed(e)) => (RED, e.message(l)),
+            Some(Notice::Failed(e)) => (colors.red, e.message(l)),
             Some(Notice::Saved) => (
-                GREEN,
+                colors.green,
                 l.t(
                     "Nastavení uloženo. Použije se při příštím předání.",
                     "Settings saved. They apply to the next handoff.",
                 ),
             ),
             Some(Notice::Refresh) => (
-                GREEN,
+                colors.green,
                 l.t(
                     "Stav instalace byl znovu načten.",
                     "Installation status refreshed.",
                 ),
             ),
             Some(Notice::Done(Action::Remove)) => (
-                GREEN,
+                colors.green,
                 l.t(
                     "Doplněk byl odebrán. Správce i nastavení zůstaly.",
                     "Plugin removed. The manager and settings were kept.",
                 ),
             ),
             Some(Notice::Done(_)) => (
-                GREEN,
+                colors.green,
                 l.t(
                     "Hotovo. Změny se projeví při příštím spuštění Orcy.",
                     "Done. Changes apply the next time Orca starts.",
                 ),
             ),
             None if self.page == Page::Guide && self.confirm.is_none() => (
-                MUTED,
+                colors.muted,
                 l.t(
                     "Kontrola je místní. Odeslání tisku vždy potvrzuješ v Bambu Connectu.",
                     "Checks run locally. You always confirm the print in Bambu Connect.",
                 ),
             ),
             None if self.page != Page::Preferences || self.confirm.is_some() => match self.busy {
-                Err(e) => (RED, e.message(l)),
-                Ok(true) => (AMBER, Error::Busy.message(l)),
+                Err(e) => (colors.red, e.message(l)),
+                Ok(true) => (colors.amber, Error::Busy.message(l)),
                 Ok(false) => (
-                    MUTED,
+                    colors.muted,
                     l.t(
                         "Před změnou instalace se automaticky vytvoří záloha.",
                         "Installation changes are backed up automatically.",
@@ -196,7 +221,7 @@ impl Manager {
                 ),
             },
             _ => (
-                MUTED,
+                colors.muted,
                 l.t(
                     "Změny se ukládají automaticky.",
                     "Changes are saved automatically.",
@@ -206,42 +231,48 @@ impl Manager {
     }
 
     pub(super) fn draw(&mut self, ctx: &Context) {
+        self.prefs.appearance.apply(ctx);
+        let colors = palette(ctx);
         let l = self.prefs.language;
         TopBottomPanel::top("bar")
             .frame(
                 Frame::NONE
-                    .fill(HEADER)
+                    .fill(colors.header)
                     .inner_margin(Margin::symmetric(24, 14)),
             )
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.add(Image::new(&self.icon).fit_to_exact_size(vec2(38., 38.)));
                     ui.add_space(2.);
-                    ui.label(txt("OrcaBridge", 21., LABEL, true));
+                    ui.label(txt("OrcaBridge", 21., Color32::WHITE, true));
                     ui.add_space(6.);
                     ui.label(txt(
                         l.t("Správa doplňku", "Plugin manager"),
                         15.,
-                        MUTED,
+                        ON_HEADER,
                         false,
                     ));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.label(txt(format!("v{VERSION}"), 14., MUTED, false));
+                        ui.label(txt(format!("v{VERSION}"), 14., ON_HEADER, false));
                     });
                 });
             });
         TopBottomPanel::bottom("notice")
             .frame(
                 Frame::NONE
-                    .fill(HEADER)
+                    .fill(colors.card)
                     .inner_margin(Margin::symmetric(24, 12)),
             )
             .show(ctx, |ui| {
-                let (color, text) = self.info();
+                let (color, text) = self.info(colors);
                 ui.label(txt(text, 14., color, false));
             });
         CentralPanel::default()
-            .frame(Frame::NONE.fill(BG).inner_margin(Margin::symmetric(24, 12)))
+            .frame(
+                Frame::NONE
+                    .fill(colors.bg)
+                    .inner_margin(Margin::symmetric(24, 12)),
+            )
             .show(ctx, |ui| {
                 ui.spacing_mut().button_padding = vec2(13., 6.);
                 ui.spacing_mut().item_spacing = vec2(10., 12.);
@@ -266,7 +297,7 @@ impl Manager {
                                 Button::new(txt(
                                     name,
                                     16.,
-                                    if selected { GREEN } else { MUTED },
+                                    if selected { colors.green } else { colors.muted },
                                     true,
                                 ))
                                 .frame(false)
@@ -277,7 +308,7 @@ impl Manager {
                             ui.painter().hline(
                                 response.rect.x_range(),
                                 response.rect.bottom(),
-                                Stroke::new(2_f32, GREEN),
+                                Stroke::new(2_f32, colors.green),
                             );
                         }
                         if response.clicked() {
@@ -307,6 +338,7 @@ impl Manager {
     }
 
     fn guide(&mut self, ui: &mut Ui) {
+        let colors = palette(ui.ctx());
         let l = self.prefs.language;
         let step = self.desktop.step;
         let status = self.status.clone().unwrap_or_default();
@@ -334,7 +366,7 @@ impl Manager {
                 ui.label(txt(
                     format!("{} {} / 6", l.t("KROK", "STEP"), step + 1),
                     13.,
-                    GREEN,
+                    colors.green,
                     true,
                 ));
                 ui.add_space(8.);
@@ -345,12 +377,12 @@ impl Manager {
                     ui.painter().rect_filled(
                         Rect::from_min_size(start, vec2(w, 5.)),
                         2,
-                        if i <= step { GREEN } else { EDGE },
+                        if i <= step { colors.green } else { colors.edge },
                     );
                 }
             });
             ui.add_space(4.);
-            ui.label(txt(titles[step as usize], 21., LABEL, true));
+            ui.label(txt(titles[step as usize], 21., colors.label, true));
             match step {
                 0 => {
                     note(ui,l.t("Průvodce předpokládá Bambu Lab P1S s tryskou 0,4 mm. Připraví místní přenos jedné naslicované desky a volbu virtuálních pozic AMS.",
@@ -469,13 +501,13 @@ impl Manager {
                     }
                     match self.status {
                         Err(e) => {
-                            ui.label(txt(e.message(l), 14., AMBER, true));
+                            ui.label(txt(e.message(l), 14., colors.amber, true));
                         }
                         _ => {
                             ui.label(txt(
                                 l.t("Umístění profilu nalezeno", "Preset location found"),
                                 15.,
-                                GREEN,
+                                colors.green,
                                 true,
                             ));
                         }
@@ -526,7 +558,7 @@ impl Manager {
                         note(ui, e.message(l))
                     }
                     if self.busy != Ok(false) {
-                        ui.label(txt(l.t("Změny jsou zamčené. Až tisk skončí, zavři Orcu a přenosovou aplikaci.","Changes are locked. After printing finishes, close Orca and the standalone helper."),14.,AMBER,true));
+                        ui.label(txt(l.t("Změny jsou zamčené. Až tisk skončí, zavři Orcu a přenosovou aplikaci.","Changes are locked. After printing finishes, close Orca and the standalone helper."),14.,colors.amber,true));
                     }
                     if status.complete() {
                         line(ui);
@@ -546,7 +578,7 @@ impl Manager {
                                     "Plugin installed and enabled.",
                                 ),
                                 15.,
-                                GREEN,
+                                colors.green,
                                 true,
                             ));
                         }
@@ -652,14 +684,18 @@ impl Manager {
         }
     }
     fn overview(&mut self, ui: &mut Ui) {
+        let colors = palette(ui.ctx());
         let l = self.prefs.language;
         let s = self.status.clone().unwrap_or_default();
         let (color, status) = match &self.status {
-            Err(_) => (RED, l.t("Stav nelze zjistit", "Status unavailable")),
-            Ok(s) if !s.any() => (MUTED, l.t("Nenainstalováno", "Not installed")),
-            Ok(s) if !s.complete() => (AMBER, l.t("Neúplná instalace", "Incomplete installation")),
-            Ok(s) if s.enabled => (GREEN, l.t("Povoleno", "Enabled")),
-            _ => (AMBER, l.t("Vypnuto", "Disabled")),
+            Err(_) => (colors.red, l.t("Stav nelze zjistit", "Status unavailable")),
+            Ok(s) if !s.any() => (colors.muted, l.t("Nenainstalováno", "Not installed")),
+            Ok(s) if !s.complete() => (
+                colors.amber,
+                l.t("Neúplná instalace", "Incomplete installation"),
+            ),
+            Ok(s) if s.enabled => (colors.green, l.t("Povoleno", "Enabled")),
+            _ => (colors.amber, l.t("Vypnuto", "Disabled")),
         };
         card(ui, |ui| {
             ui.horizontal(|ui| {
@@ -674,7 +710,7 @@ impl Manager {
                 });
             });
             if let Err(e) = self.status {
-                ui.label(txt(e.message(l), 14., RED, false));
+                ui.label(txt(e.message(l), 14., colors.red, false));
             } else {
                 line(ui);
                 ui.horizontal_wrapped(|ui| {
@@ -690,12 +726,17 @@ impl Manager {
                             if ok {
                                 p.add(Shape::line(
                                     vec![c + vec2(-6., 0.), c + vec2(-2., 4.), c + vec2(6., -5.)],
-                                    Stroke::new(2_f32, GREEN),
+                                    Stroke::new(2_f32, colors.green),
                                 ));
                             } else {
-                                p.hline(r.x_range(), c.y, Stroke::new(2_f32, AMBER));
+                                p.hline(r.x_range(), c.y, Stroke::new(2_f32, colors.amber));
                             }
-                            ui.label(txt(name, 14., if ok { LABEL } else { AMBER }, false));
+                            ui.label(txt(
+                                name,
+                                14.,
+                                if ok { colors.label } else { colors.amber },
+                                false,
+                            ));
                         });
                         ui.add_space(6.);
                     }
@@ -761,7 +802,7 @@ impl Manager {
             .enumerate()
             {
                 ui.horizontal(|ui| {
-                    ui.label(txt(format!("{}.", i + 1), 14., GREEN, true));
+                    ui.label(txt(format!("{}.", i + 1), 14., colors.green, true));
                     note(ui, text);
                 });
             }
@@ -839,6 +880,7 @@ impl Manager {
     }
 
     fn preferences(&mut self, ui: &mut Ui) {
+        let colors = palette(ui.ctx());
         let old = self.prefs.clone();
         let l = old.language;
         card(ui, |ui| {
@@ -854,6 +896,23 @@ impl Manager {
                     for (lang, name) in [(Language::En, "English"), (Language::Cs, "Čeština")] {
                         if button(ui, name, true, l == lang) {
                             self.prefs.language = lang
+                        }
+                    }
+                },
+            );
+            line(ui);
+            row(
+                ui,
+                l.t("Vzhled", "Appearance"),
+                l.t(
+                    "Správce a samostatná aplikace",
+                    "Manager and standalone app",
+                ),
+                296.,
+                |ui| {
+                    for choice in Appearance::ALL.into_iter().rev() {
+                        if button(ui, choice.title(l), true, choice == old.appearance) {
+                            self.prefs.appearance = choice;
                         }
                     }
                 },
@@ -880,23 +939,27 @@ impl Manager {
                 180.,
                 |ui| {
                     let mut n = count;
-                    let plus = Button::new(txt("+", 19., LABEL, true))
+                    let step = |ui: &mut Ui, title: &str, enabled: bool| {
+                        let b = Button::new(txt(
+                            title,
+                            19.,
+                            if enabled { colors.label } else { colors.muted },
+                            true,
+                        ))
+                        .fill(colors.hover)
+                        .stroke(Stroke::new(1_f32, colors.edge))
                         .min_size(vec2(38., 34.))
                         .corner_radius(8);
-                    let minus = Button::new(txt("−", 19., LABEL, true))
-                        .min_size(vec2(38., 34.))
-                        .corner_radius(8);
-                    if ui
-                        .add_enabled(count < crate::settings::MAX_SLOTS, plus)
-                        .clicked()
-                    {
+                        readable_button(ui, b, enabled)
+                    };
+                    if step(ui, "+", count < crate::settings::MAX_SLOTS) {
                         n = count + 1;
                     }
                     ui.add_sized(
                         [33., 34.],
-                        Label::new(txt(count.to_string(), 17., GREEN, true)),
+                        Label::new(txt(count.to_string(), 17., colors.green, true)),
                     );
-                    if ui.add_enabled(count > 0, minus).clicked() {
+                    if step(ui, "−", count > 0) {
                         n = count - 1;
                     }
                     self.prefs.virtual_slots = n;
@@ -970,6 +1033,7 @@ impl Manager {
         }
     }
     fn maintenance(&mut self, ui: &mut Ui) {
+        let colors = palette(ui.ctx());
         let l = self.prefs.language;
         card(ui, |ui| {
             title(ui, l.t("Aktualizace a oprava", "Updates and repair"));
@@ -978,7 +1042,7 @@ impl Manager {
                 ui.label(txt(
                     format!("OrcaBridge {}  ·  {}", p.version, p.source),
                     14.,
-                    GREEN,
+                    colors.green,
                     true,
                 ));
             }
@@ -1029,15 +1093,18 @@ impl Manager {
                 ),
                 175.,
                 |ui| {
-                    let btn = Button::new(txt(l.t("Odinstalovat…", "Uninstall…"), 14., RED, true))
-                        .min_size(vec2(135., 36.))
-                        .corner_radius(8)
-                        .fill(CARD)
-                        .stroke(Stroke::new(1_f32, RED));
-                    if ui
-                        .add_enabled(self.status.as_ref().is_ok_and(Status::any), btn)
-                        .clicked()
-                    {
+                    let active = self.status.as_ref().is_ok_and(Status::any);
+                    let btn = Button::new(txt(
+                        l.t("Odinstalovat…", "Uninstall…"),
+                        14.,
+                        if active { colors.red } else { colors.muted },
+                        true,
+                    ))
+                    .min_size(vec2(135., 36.))
+                    .corner_radius(8)
+                    .fill(colors.card)
+                    .stroke(Stroke::new(1_f32, colors.red));
+                    if readable_button(ui, btn, active) {
                         self.preview(Action::Remove)
                     }
                 },
@@ -1045,6 +1112,7 @@ impl Manager {
         });
     }
     fn review(&mut self, ui: &mut Ui, action: Action) {
+        let colors = palette(ui.ctx());
         let l = self.prefs.language;
         let verb = match action {
             Action::Apply => self.caption(),
@@ -1068,14 +1136,14 @@ impl Manager {
                         ui.label(txt(
                             format!("{current}  →  {}", p.version),
                             20.,
-                            GREEN,
+                            colors.green,
                             true,
                         ));
                         note(ui, &p.source);
                         note(ui, format!("SHA-256   {}", p.digest));
                         line(ui);
                         note(ui,l.t("Balíček změní doplněk, přenosovou aplikaci a případně doplní profil P1S. Správce zůstane ve stávající verzi.","The package updates the plugin and helper, and adds a missing P1S profile. The manager stays at its current version."));
-                        ui.label(txt(l.t("Kontrolní součet neověřuje autora. Pokračuj jen s balíčkem z důvěryhodného zdroje.","Checksums do not verify the author. Proceed only with a trusted package."),14.,AMBER,false));
+                        ui.label(txt(l.t("Kontrolní součet neověřuje autora. Pokračuj jen s balíčkem z důvěryhodného zdroje.","Checksums do not verify the author. Proceed only with a trusted package."),14.,colors.amber,false));
                     }
                 }
                 Action::Enable(_) => note(
@@ -1086,7 +1154,7 @@ impl Manager {
                     ),
                 ),
                 Action::Remove => {
-                    ui.label(txt(l.t("Odeberu doplněk, jeho oprávnění, profil OrcaBridge P1S 0.4 a OrcaBridge.exe.","Removes the plugin, its permissions, OrcaBridge P1S 0.4 and OrcaBridge.exe."),16.,RED,true));
+                    ui.label(txt(l.t("Odeberu doplněk, jeho oprávnění, profil OrcaBridge P1S 0.4 a OrcaBridge.exe.","Removes the plugin, its permissions, OrcaBridge P1S 0.4 and OrcaBridge.exe."),16.,colors.red,true));
                     note(ui,l.t("Správce, nastavení, desky a instalační balíček zůstanou. Doplněk můžeš kdykoli znovu nainstalovat.","The manager, settings, plates and installation package stay on disk. You can reinstall at any time."));
                 }
             }
