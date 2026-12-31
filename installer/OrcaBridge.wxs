@@ -14,6 +14,7 @@
           <Component Id="Manager" Guid="E4B33D97-74FF-4D0E-9E31-FBB2DA8B10BB">
             <RegistryValue Root="HKCU" Key="Software\OrcaBridge" Name="Manager" Type="string"
                            Value="$(var.Version)" KeyPath="yes" />
+            <File Id="WebLoader" Name="WebView2Loader.dll" Source="dist\WebView2Loader.dll" />
             <File Id="ManagerExe" Name="OrcaBridgeManager.exe" Source="dist\OrcaBridgeManager.exe" />
             <File Id="PluginZip" Name="OrcaBridge-plugin.zip" Source="tmp\OrcaBridge-plugin.zip" />
             <File Id="UserGuide" Name="User Guide.md" Source="docs\USER-GUIDE.md" />

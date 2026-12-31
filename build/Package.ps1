@@ -5,6 +5,8 @@ $meta = cargo metadata --format-version 1 --locked --filter-platform $Target | C
 if ($LASTEXITCODE -ne 0) { throw 'Cargo metadata failed' }
 $version = ($meta.packages | Where-Object name -eq 'orca-bridge').version
 New-Item -ItemType Directory -Force -Path dist | Out-Null
+$loader=Join-Path (Split-Path ($meta.packages | Where-Object name -eq 'webview2-com-sys').manifest_path) 'x64\WebView2Loader.dll'
+Copy-Item -LiteralPath $loader -Destination 'dist\WebView2Loader.dll' -Force
 $exe=Join-Path $meta.target_directory 'release\OrcaBridge.exe'
 $manager=Join-Path $meta.target_directory 'release\OrcaBridgeManager.exe'
 if ([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe)).Contains('OrcaBridgeFixture.exe')) {
@@ -26,6 +28,7 @@ $readme = (Get-Content 'README.md' -Raw).Replace('docs/USER-GUIDE.md','USER-GUID
 Set-Content -LiteralPath dist/README.md -Value $readme -Encoding utf8
 $notices = [Text.StringBuilder]::new()
 [void]$notices.AppendLine('OrcaBridge | Windows x64 dependency and font notices')
+[void]$notices.AppendLine('WebView2Loader.dll | Microsoft Edge WebView2 SDK | Microsoft Corporation')
 foreach ($p in $meta.packages | Sort-Object name,version) {
     if ($p.name -eq 'orca-bridge') { continue }
     [void]$notices.AppendLine("`n----- $($p.name) $($p.version) | $($p.license) -----")
@@ -46,7 +49,7 @@ if(Test-Path -LiteralPath $libNotice){
     Copy-Item -LiteralPath $libNotice -Destination 'dist/COPYRIGHT-library.html' -Force
     if((Get-FileHash $libNotice).Hash -ne (Get-FileHash 'dist/COPYRIGHT-library.html').Hash){throw 'Rust notice mismatch'}
 }else{throw 'Set RUST_COPYRIGHT to COPYRIGHT-library.html from the matching Rust toolchain'}
-$names=$payload+@('manifest.json','OrcaBridgeManager.exe','Install-OrcaBridge.ps1','README.md','USER-GUIDE.md','THIRD-PARTY.txt','COPYRIGHT-library.html')
+$names=$payload+@('WebView2Loader.dll','manifest.json','OrcaBridgeManager.exe','Install-OrcaBridge.ps1','README.md','USER-GUIDE.md','THIRD-PARTY.txt','COPYRIGHT-library.html')
 $zip="OrcaBridge-$version-windows-x64.zip"
 $paths=$names | ForEach-Object {Join-Path dist $_}
 Compress-Archive -LiteralPath $paths -DestinationPath "dist\$zip" -Force
@@ -70,6 +73,7 @@ try {
 Write-Output "Verified $zip"
 
 $msi="OrcaBridge-$version-x64.msi"
+New-Item -ItemType Directory -Force -Path tmp | Out-Null
 $bundle='tmp\OrcaBridge-plugin.zip'
 $parts=@($payload+'manifest.json' | ForEach-Object {Join-Path dist $_})
 Compress-Archive -LiteralPath $parts -DestinationPath $bundle -Force
@@ -84,7 +88,7 @@ $links = @($package.SelectNodes("//*[local-name()='Shortcut']"))
 if ($links.Count -ne 1 -or $links[0].Directory -ne 'ProgramMenuFolder' -or $links[0].Target -ne '[#ManagerExe]') {
     throw 'Only the Start menu shortcut to the manager is expected'
 }
-$files=@{ManagerExe=$manager;PluginZip=$bundle;UserGuide='docs\USER-GUIDE.md';Notices='dist\THIRD-PARTY.txt';RustNotices='dist\COPYRIGHT-library.html'}
+$files=@{WebLoader=$loader;ManagerExe=$manager;PluginZip=$bundle;UserGuide='docs\USER-GUIDE.md';Notices='dist\THIRD-PARTY.txt';RustNotices='dist\COPYRIGHT-library.html'}
 foreach($id in $files.Keys){
     if((Get-FileHash $files[$id]).Hash -ne (Get-FileHash "tmp\msi-check\File\$id").Hash){throw "MSI payload mismatch $id"}
 }

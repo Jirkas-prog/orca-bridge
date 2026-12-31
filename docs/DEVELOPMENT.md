@@ -2,6 +2,8 @@
 
 Use a Windows x64 Rust toolchain, Windows SDK resource compiler, WiX 4 CLI, Node.js and PowerShell 7. Install the matching linker and build tools. With the GNU toolchain, build.rs converts app.rc resources using the .NET Framework x64 cvtres tool. Set RC_EXE to the SDK compiler if needed. Install the Rust documentation component or set RUST_COPYRIGHT to the matching toolchain’s COPYRIGHT-library.html. Avoid non-ASCII build paths with GNU linkers by setting an ASCII-only CARGO_TARGET_DIR. Python 3.12 is needed for offline developer tests. Orca supplies its own interpreter for the installed plugin.
 
+The manager hosts its local HTML, CSS and JavaScript from `src/manager/dashboard.*` in WebView2. Keep the matching x64 `WebView2Loader.dll` next to the manager. The job helper retains its native review window. Run `cargo test --release --locked --bin OrcaBridgeManager dashboard_windows -- --ignored` to check the embedded dashboard with fixture data. Set `APP_CAPTURE` to a temporary directory to save the resulting screenshots. To regenerate Windows icon assets from `build/app.svg`, run `node build/render-icon.cjs` with `sharp` available. Copy `build/app.png` to `store/orca-bridge/icon.png` for the catalog.
+
 Run from the root.
 
     cargo fmt --check

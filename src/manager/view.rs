@@ -3,9 +3,9 @@ use super::{
 };
 use eframe::egui::*;
 
-const ORCA_URL: &str = "https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.5";
-const CONNECT_URL: &str = "https://wiki.bambulab.com/en/software/bambu-connect#download";
-const STUDIO_URL: &str = "https://bambulab.com/en/download/studio";
+pub(super) const ORCA_URL: &str = "https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.5";
+pub(super) const CONNECT_URL: &str = "https://wiki.bambulab.com/en/software/bambu-connect#download";
+pub(super) const STUDIO_URL: &str = "https://bambulab.com/en/download/studio";
 
 fn steps(ui: &mut Ui, lines: &[&str]) {
     let colors = palette(ui.ctx());
@@ -170,7 +170,7 @@ impl Error {
 }
 
 impl Manager {
-    fn info(&self, colors: Palette) -> (Color32, &'static str) {
+    pub(super) fn info(&self, colors: Palette) -> (Color32, &'static str) {
         let l = self.prefs.language;
         match self.notice {
             Some(Notice::Failed(e)) => (colors.red, e.message(l)),
@@ -668,7 +668,7 @@ impl Manager {
             )
         }
     }
-    fn caption(&self) -> &'static str {
+    pub(super) fn caption(&self) -> &'static str {
         let l = self.prefs.language;
         match self.status.as_ref() {
             Ok(s) if !s.any() => l.t("Nainstalovat", "Install"),

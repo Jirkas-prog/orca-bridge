@@ -16,7 +16,7 @@ if (!$ManagerOnly -and (Get-Process -Name 'orca-slicer','OrcaSlicer','OrcaBridge
     throw 'Nejdřív zavři Orcu a OrcaBridge. / Close Orca and OrcaBridge first.'
 }
 $manager=Join-Path $root 'OrcaBridgeManager.exe'
-$files=@(@{src='OrcaBridgeManager.exe';dest=$manager})
+$files=@(@{src='OrcaBridgeManager.exe';dest=$manager},@{src='WebView2Loader.dll';dest=(Join-Path $root 'WebView2Loader.dll')})
 if (!$ManagerOnly) {
     $users = @(Get-ChildItem -LiteralPath $accounts -Directory | Where-Object { $_.Name -match '^[A-Za-z0-9_-]+$' -and $_.Name -ne 'default' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'machine')) })
     if (!$AccountFolder) {
@@ -33,7 +33,7 @@ if (!$ManagerOnly) {
     )
 }
 $manifest=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.json') -Raw | ConvertFrom-Json
-if ($manifest.version -ne '1.2.0' -or $manifest.product -ne 'OrcaBridge') {throw 'Chybná verze. / Wrong version.'}
+if ($manifest.version -ne '1.3.0' -or $manifest.product -ne 'OrcaBridge') {throw 'Chybná verze. / Wrong version.'}
 $payload=@('OrcaBridge.exe',$plugin,'OrcaBridge-P1S.json')
 foreach ($name in $payload) {
     if ((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $name)).Hash -ne $manifest.sha256.$name) {
@@ -66,7 +66,7 @@ foreach ($file in $files) {
 }
 # Let Orca ask for permissions on first load. Never grant permissions for the user.
 if (!$ManagerOnly -and !(Test-Path -LiteralPath $state)) {
-    $data = '{"installed_from":"local","installed_version":"1.2.0","plugin_name":"OrcaBridge","enabled":true}'
+    $data = '{"installed_from":"local","installed_version":"1.3.0","plugin_name":"OrcaBridge","enabled":true}'
     $stream=[IO.File]::Open($state,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
     try { $bytes=[Text.Encoding]::UTF8.GetBytes($data); $stream.Write($bytes,0,$bytes.Length) }
     finally { $stream.Dispose() }
@@ -85,7 +85,7 @@ if (!(Test-Path -LiteralPath $link)) {
     $shortcut.Save()
 }
 if ($ManagerOnly) {
-    Write-Output 'OrcaBridge Manager 1.2.0 | Doplněk zůstal beze změny. / Plugin unchanged.'
+    Write-Output 'OrcaBridge Manager 1.3.0 | Doplněk zůstal beze změny. / Plugin unchanged.'
     return
 }
-Write-Output 'OrcaBridge 1.2.0 | Po restartu Orcy vyber OrcaBridge P1S 0.4. / Restart Orca and select OrcaBridge P1S 0.4.'
+Write-Output 'OrcaBridge 1.3.0 | Po restartu Orcy vyber OrcaBridge P1S 0.4. / Restart Orca and select OrcaBridge P1S 0.4.'

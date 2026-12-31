@@ -271,7 +271,9 @@ fn main() -> eframe::Result {
     let opt = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("OrcaBridge")
-            .with_inner_size([844., 612.])
+            .with_resizable(true)
+            .with_maximize_button(true)
+            .with_inner_size([960., 690.])
             .with_min_inner_size([620., 440.])
             .with_icon(icon),
         centered: true,

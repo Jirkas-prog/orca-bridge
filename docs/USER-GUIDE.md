@@ -1,12 +1,16 @@
 # OrcaBridge user guide
 
+## Find a setting
+
+Open the manager from Start. The interface uses the Microsoft Edge WebView2 Runtime. Press **Ctrl+K** to find a page. Use **Overview** to check local applications, **Setup guide** to review each step and **Virtual AMS** to set the number of virtual slots. Spool colors are illustrations. Confirm loaded filament and the selected device in Bambu Connect before sending a job.
+
 ## Appearance
 
 Open **Settings → Appearance** to follow Windows (the default) or select **Light** or **Dark blue**. The manager and standalone helper share the setting. The panel embedded in OrcaSlicer follows the host theme.
 
 ## First launch
 
-In Jirka Store, choose OrcaBridge and save the verified Windows setup file. Run **OrcaBridge-Setup.exe**. It contains the same per-user MSI as the standalone download and opens the guide when setup finishes. If you use the MSI directly, open **OrcaBridge** from Start. Installing the manager leaves a running Orca session alone.
+Choose **Install** or **Update** in Jirka Hub. To install manually, run **OrcaBridge-Setup.exe**. It contains the same per-user MSI as the standalone download and opens the guide when setup finishes. If you use the MSI directly, open **OrcaBridge** from Start. Installing the manager leaves a running Orca session alone.
 
 | Step | What to do |
 | --- | --- |

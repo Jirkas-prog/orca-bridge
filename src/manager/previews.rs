@@ -123,7 +123,13 @@ fn guided_setup() {
                     _ => Page::Guide,
                 };
                 m.desktop.step = step.min(5);
-                for (width, scale) in [(585., 1.), (585., 1.25), (806., 2.), (806., 1.5)] {
+                for (width, scale) in [
+                    (585., 1.),
+                    (585., 1.25),
+                    (806., 2.),
+                    (806., 1.5),
+                    (1536., 1.),
+                ] {
                     let height = 630.;
                     let mut out = egui::FullOutput::default();
                     for _ in 0..3 {

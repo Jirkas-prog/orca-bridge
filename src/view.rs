@@ -311,8 +311,8 @@ impl Bridge {
                 ScrollArea::both()
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                        let w = ui.available_width().clamp(600., 1040.);
-                        let h = ui.available_height().clamp(600., 735.);
+                        let w = ui.available_width().max(600.);
+                        let h = ui.available_height().max(600.);
                         let (area, _) = ui.allocate_exact_size(
                             vec2(ui.available_width().max(w), h),
                             Sense::hover(),
@@ -907,8 +907,8 @@ impl Bridge {
             problem(Problem::Save, l)
         } else {
             l.t(
-                "OrcaBridge 1.2.0   ·   Počet pozic změníš ve Správě doplňku.",
-                "OrcaBridge 1.2.0   ·   Change the number of slots in Plugin manager.",
+                "OrcaBridge 1.3.0   ·   Počet pozic změníš ve Správě doplňku.",
+                "OrcaBridge 1.3.0   ·   Change the number of slots in Plugin manager.",
             )
         };
         fit(&p, r(x, y + 474., w, 24.), msg, 13., colors.muted, false);

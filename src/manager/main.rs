@@ -1,4 +1,5 @@
 #![windows_subsystem = "windows"]
+mod dashboard;
 mod install;
 mod package;
 #[path = "../settings.rs"]
@@ -9,6 +10,8 @@ mod storage;
 mod theme;
 mod tray;
 mod view;
+#[path = "../web.rs"]
+mod web;
 use serde::{Deserialize, Serialize};
 use tray::Event;
 
@@ -64,6 +67,7 @@ impl Desktop {
 }
 
 struct Manager {
+    surface: dashboard::Surface,
     desktop: Desktop,
     connect: bool,
     login: bool,
@@ -93,6 +97,7 @@ impl Manager {
         let status = paths.inspect();
         let desktop = Desktop::read(&paths);
         let mut manager = Self {
+            surface: Default::default(),
             desktop,
             connect: settings::connect_exe().is_some(),
             login: tray::startup(),
@@ -155,6 +160,7 @@ impl Manager {
             return;
         }
         self.confirm = None;
+        self.surface.section = None;
         self.refresh();
         self.notice = None;
         match event {
@@ -275,7 +281,7 @@ impl Manager {
 }
 
 impl eframe::App for Manager {
-    fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+    fn update(&mut self, ctx: &Context, frame: &mut eframe::Frame) {
         while let Some(event) = tray::pop() {
             self.event(event);
             if self.exit {
@@ -316,17 +322,22 @@ impl eframe::App for Manager {
         if self.confirm.is_none() && ctx.input(|i| i.key_pressed(egui::Key::F5)) {
             self.refresh()
         }
-        self.draw(ctx)
+        if !self.surface(ctx, frame) {
+            self.draw(ctx)
+        }
     }
 }
 
 fn window(paths: Paths, event: Event, exit: std::rc::Rc<std::cell::Cell<bool>>) -> eframe::Result {
+    let _sta = web::Apartment::enter();
     let icon = eframe::icon_data::from_png_bytes(ICON).unwrap();
     let opt = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(icon)
             .with_title("OrcaBridge")
-            .with_inner_size([806., 630.])
+            .with_resizable(true)
+            .with_maximize_button(true)
+            .with_inner_size([960., 690.])
             .with_min_inner_size([585., 410.]),
         centered: true,
         run_and_return: true,
